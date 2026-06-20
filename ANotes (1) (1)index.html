@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANotes – Notes. Events. Everything, Saved with you.</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap');
+
+  :root {
+    --purple: #7c5cbf;
+    --purple-light: #9d7ee0;
+    --purple-pale: #ede8f8;
+    --purple-dark: #5a3fa0;
+    --pink: #f0b8c8;
+    --bg: #f7f5fc;
+    --white: #ffffff;
+    --text: #2d2040;
+    --text-muted: #8878aa;
+    --red: #e05c5c;
+    --green: #5cbf8a;
+    --card: #ffffff;
+    --border: #e8e0f5;
+    --shadow: 0 4px 24px rgba(124,92,191,0.10);
+    --radius: 18px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ===== SPLASH ===== */
+  #screen-splash {
+    background: linear-gradient(160deg, #c9b8f0 0%, #ede8f8 50%, #f8e8f0 100%);
+    align-items: center; justify-content: center;
+    gap: 20px; position: relative; overflow: hidden;
+  }
+  #screen-splash::before {
+    content:''; position:absolute; width:500px; height:500px;
+    border-radius:50%; background:rgba(255,255,255,0.18); top:-150px; left:-150px;
+  }
+  #screen-splash::after {
+    content:''; position:absolute; width:300px; height:300px;
+    border-radius:50%; background:rgba(255,255,255,0.12); bottom:-80px; right:-80px;
+  }
+  .splash-logo {
+    width:110px; height:110px; border-radius:28px;
+    background:linear-gradient(135deg,#c9b8f0,#ede8f8);
+    display:flex; align-items:center; justify-content:center;
+    font-size:52px; box-shadow:0 8px 32px rgba(124,92,191,0.25); position:relative; z-index:1;
+  }
+  .splash-title {
+    font-family:'Quicksand',sans-serif; font-size:42px; font-weight:700;
+    color:var(--purple-dark); position:relative; z-index:1;
+  }
+  .splash-sub { font-size:15px; color:var(--purple); position:relative; z-index:1; }
+  .splash-btns { display:flex; flex-direction:column; gap:12px; width:280px; position:relative; z-index:1; }
+  .btn-primary {
+    background:var(--purple); color:#fff; border:none; padding:16px 48px;
+    border-radius:50px; font-family:'Nunito',sans-serif; font-size:17px; font-weight:700;
+    cursor:pointer; box-shadow:0 6px 24px rgba(124,92,191,0.35); transition:all .2s; text-align:center;
+  }
+  .btn-primary:hover { background:var(--purple-dark); transform:translateY(-2px); }
+  .btn-secondary {
+    background:transparent; color:var(--purple); border:2px solid var(--purple);
+    padding:14px 48px; border-radius:50px; font-family:'Nunito',sans-serif;
+    font-size:16px; font-weight:700; cursor:pointer; transition:all .2s; text-align:center;
+  }
+  .btn-secondary:hover { background:var(--purple-pale); }
+  .splash-note { font-size:12px; color:var(--text-muted); position:relative; z-index:1; }
+
+  /* ===== AUTH SCREENS ===== */
+  #screen-login, #screen-signup {
+    background:linear-gradient(160deg,#ede8f8 0%,#f8e8f0 100%);
+    align-items:center; justify-content:center; padding:24px;
+  }
+  .auth-box {
+    background:var(--white); border-radius:var(--radius);
+    padding:36px 32px; box-shadow:var(--shadow);
+    width:100%; max-width:400px;
+  }
+  .auth-back {
+    display:flex; align-items:center; gap:6px;
+    font-size:14px; color:var(--purple); cursor:pointer;
+    font-weight:700; margin-bottom:20px;
+  }
+  .auth-avatar { font-size:56px; text-align:center; margin-bottom:8px; }
+  .auth-title { font-size:24px; font-weight:800; color:var(--purple-dark); text-align:center; margin-bottom:4px; }
+  .auth-sub { font-size:13px; color:var(--text-muted); text-align:center; margin-bottom:24px; }
+  .auth-form { display:flex; flex-direction:column; gap:12px; }
+  .auth-form input {
+    border:2px solid var(--border); border-radius:12px;
+    padding:13px 16px; font-family:'Nunito',sans-serif;
+    font-size:15px; outline:none; transition:border .2s; color:var(--text);
+  }
+  .auth-form input:focus { border-color:var(--purple); }
+  .auth-form .field-label { font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:-6px; }
+  .auth-submit {
+    background:var(--purple); color:#fff; border:none; border-radius:50px;
+    padding:15px; font-family:'Nunito',sans-serif; font-size:16px; font-weight:700;
+    cursor:pointer; transition:all .2s; box-shadow:0 4px 16px rgba(124,92,191,0.3); margin-top:4px;
+  }
+  .auth-submit:hover { background:var(--purple-dark); }
+  .auth-error { color:var(--red); font-size:13px; display:none; text-align:center; }
+  .auth-switch { font-size:13px; color:var(--text-muted); text-align:center; margin-top:14px; }
+  .auth-switch span { color:var(--purple); font-weight:700; cursor:pointer; }
+  .auth-switch span:hover { text-decoration:underline; }
+  .users-list {
+    margin-top:16px; border-top:1.5px solid var(--border); padding-top:14px;
+  }
+  .users-list-label { font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+  .user-chip {
+    display:flex; align-items:center; gap:10px;
+    background:var(--purple-pale); border-radius:12px;
+    padding:10px 14px; margin-bottom:8px; cursor:pointer; transition:all .2s;
+  }
+  .user-chip:hover { background:var(--purple); color:#fff; }
+  .user-chip:hover .uc-name { color:#fff; }
+  .user-chip:hover .uc-sub { color:rgba(255,255,255,0.8); }
+  .user-chip-avatar { font-size:24px; }
+  .uc-name { font-size:14px; font-weight:700; color:var(--text); }
+  .uc-sub { font-size:11px; color:var(--text-muted); }
+
+  /* ===== MAIN APP ===== */
+  #screen-app {
+    background:var(--bg); flex-direction:column;
+    max-width:480px; margin:0 auto; min-height:100vh;
+    position:relative; box-shadow:0 0 60px rgba(0,0,0,0.10);
+  }
+  .topbar {
+    background:var(--white); padding:16px 20px 12px;
+    border-bottom:1.5px solid var(--border);
+    display:flex; align-items:center; gap:12px;
+  }
+  .topbar-avatar {
+    width:40px; height:40px; border-radius:50%;
+    background:linear-gradient(135deg,var(--purple-light),var(--pink));
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; cursor:pointer; font-weight:700; color:#fff;
+  }
+  .topbar-info { flex:1; }
+  .topbar-greeting { font-size:12px; color:var(--text-muted); }
+  .topbar-name { font-size:17px; font-weight:800; color:var(--purple-dark); }
+  .topbar-bell { font-size:22px; cursor:pointer; }
+  .quote-strip {
+    background:linear-gradient(90deg,var(--purple) 0%,var(--purple-light) 100%);
+    color:#fff; padding:11px 20px; font-size:13px; font-style:italic; text-align:center;
+  }
+
+  .tab-content { flex:1; overflow-y:auto; padding:16px; padding-bottom:88px; }
+
+  /* bottom nav */
+  .bottom-nav {
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:480px;
+    background:var(--white); border-top:1.5px solid var(--border);
+    display:flex; align-items:center; justify-content:space-around;
+    padding:10px 0 14px; z-index:100;
+  }
+  .nav-item {
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    font-size:10px; color:var(--text-muted); cursor:pointer;
+    transition:color .2s; padding:4px 12px; border-radius:14px; font-weight:600;
+  }
+  .nav-item.active { color:var(--purple); }
+  .nav-item svg { width:22px; height:22px; }
+  .nav-fab {
+    width:52px; height:52px; border-radius:50%; background:var(--purple);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 18px rgba(124,92,191,0.4); cursor:pointer;
+    transition:all .2s; margin-top:-10px;
+  }
+  .nav-fab:hover { background:var(--purple-dark); transform:scale(1.08); }
+  .nav-fab svg { width:26px; height:26px; color:#fff; }
+
+  /* ===== NOTES ===== */
+  .section-title { font-size:20px; font-weight:800; color:var(--text); margin-bottom:14px; }
+  .search-bar {
+    display:flex; align-items:center; gap:10px;
+    background:var(--white); border-radius:14px;
+    padding:10px 16px; margin-bottom:16px; border:1.5px solid var(--border);
+  }
+  .search-bar input {
+    flex:1; border:none; outline:none;
+    font-family:'Nunito',sans-serif; font-size:14px; background:transparent; color:var(--text);
+  }
+  .note-card {
+    background:var(--white); border-radius:16px; padding:16px; margin-bottom:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.06); cursor:pointer; transition:all .2s;
+    border-left:4px solid var(--purple-pale); position:relative;
+  }
+  .note-card:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(124,92,191,0.15); }
+  .note-card.starred { border-left-color:#f5c842; }
+  .note-card-header { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .note-card-title { font-size:15px; font-weight:700; color:var(--text); flex:1; }
+  .note-card-date { font-size:11px; color:var(--text-muted); margin-bottom:6px; }
+  .note-card-preview {
+    font-size:13px; color:var(--text-muted); line-height:1.5;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .note-card-del {
+    position:absolute; top:12px; right:12px;
+    background:none; border:none; color:#ccc; cursor:pointer; font-size:16px;
+  }
+  .note-card-del:hover { color:var(--red); }
+  .empty-state { text-align:center; padding:48px 20px; color:var(--text-muted); }
+  .empty-state .emoji { font-size:48px; margin-bottom:12px; }
+  .empty-state p { font-size:14px; }
+
+  /* ===== EDITOR ===== */
+  #screen-editor {
+    background:var(--white); flex-direction:column;
+    max-width:480px; margin:0 auto; min-height:100vh;
+    box-shadow:0 0 60px rgba(0,0,0,0.10);
+  }
+  .editor-topbar {
+    display:flex; align-items:center; gap:12px;
+    padding:16px 20px; border-bottom:1.5px solid var(--border);
+  }
+  .editor-back { font-size:26px; cursor:pointer; color:var(--purple); line-height:1; }
+  .editor-title-input {
+    flex:1; border:none; outline:none;
+    font-family:'Nunito',sans-serif; font-size:17px; font-weight:700; color:var(--text);
+  }
+  .editor-star { font-size:22px; cursor:pointer; }
+  .editor-meta { padding:8px 20px; font-size:12px; color:var(--text-muted); background:var(--bg); border-bottom:1px solid var(--border); }
+  .editor-body {
+    flex:1; padding:20px; font-family:'Nunito',sans-serif;
+    font-size:15px; line-height:1.8; color:var(--text);
+    outline:none; resize:none; border:none; background:transparent; overflow-y:auto; min-height:300px;
+  }
+  .editor-toolbar {
+    display:flex; gap:8px; padding:12px 20px;
+    border-top:1.5px solid var(--border); background:var(--white);
+    align-items:center; flex-wrap:wrap;
+  }
+  .toolbar-btn {
+    background:var(--purple-pale); color:var(--purple); border:none;
+    border-radius:10px; padding:8px 14px; font-size:14px; cursor:pointer;
+    font-weight:700; transition:all .2s;
+  }
+  .toolbar-btn:hover { background:var(--purple); color:#fff; }
+  .save-btn {
+    margin-left:auto; background:var(--purple); color:#fff; border:none;
+    border-radius:50px; padding:10px 24px; font-family:'Nunito',sans-serif;
+    font-size:14px; font-weight:700; cursor:pointer; transition:all .2s;
+  }
+  .save-btn:hover { background:var(--purple-dark); }
+  .save-status { font-size:12px; color:var(--green); font-weight:600; }
+
+  /* ===== CALENDAR ===== */
+  .calendar-card {
+    background:var(--white); border-radius:20px;
+    padding:20px; box-shadow:var(--shadow); margin-bottom:20px;
+  }
+  .cal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .cal-month { font-size:18px; font-weight:800; color:var(--text); }
+  .cal-nav { display:flex; gap:8px; }
+  .cal-nav button {
+    background:var(--purple-pale); color:var(--purple); border:none;
+    border-radius:8px; width:32px; height:32px; cursor:pointer; font-size:16px; font-weight:700; transition:all .2s;
+  }
+  .cal-nav button:hover { background:var(--purple); color:#fff; }
+  .cal-weekdays {
+    display:grid; grid-template-columns:repeat(7,1fr);
+    text-align:center; font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:8px;
+  }
+  .cal-days { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .cal-day {
+    aspect-ratio:1; display:flex; align-items:center; justify-content:center;
+    border-radius:50%; font-size:13px; cursor:pointer; transition:all .2s; position:relative;
+  }
+  .cal-day:hover { background:var(--purple-pale); }
+  .cal-day.today { background:var(--purple); color:#fff; font-weight:800; }
+  .cal-day.selected { background:var(--purple-dark); color:#fff; font-weight:800; }
+  .cal-day.has-event::after {
+    content:''; position:absolute; bottom:3px; left:50%; transform:translateX(-50%);
+    width:5px; height:5px; border-radius:50%; background:var(--pink);
+  }
+  .cal-day.today.has-event::after, .cal-day.selected.has-event::after { background:#fff; }
+  .cal-day.other-month { color:#ccc; }
+  .events-section { margin-top:4px; }
+  .events-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .events-date { font-size:15px; font-weight:800; color:var(--text); }
+  .add-event-btn {
+    background:var(--purple); color:#fff; border:none; border-radius:50px;
+    padding:7px 14px; font-family:'Nunito',sans-serif; font-size:12px; font-weight:700;
+    cursor:pointer; transition:all .2s;
+  }
+  .add-event-btn:hover { background:var(--purple-dark); }
+  .event-item {
+    background:var(--white); border-radius:14px; padding:14px 16px; margin-bottom:10px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.06); display:flex; gap:12px; align-items:flex-start;
+    cursor:pointer; transition:all .2s;
+  }
+  .event-item:hover { transform:translateY(-1px); }
+  .event-dot { width:10px; height:10px; border-radius:50%; background:var(--purple); flex-shrink:0; margin-top:4px; }
+  .event-dot.red { background:var(--red); }
+  .event-dot.green { background:var(--green); }
+  .event-info { flex:1; }
+  .event-title { font-size:14px; font-weight:700; color:var(--text); }
+  .event-time { font-size:12px; color:var(--text-muted); margin-top:2px; }
+  .event-place { font-size:11px; color:var(--purple); margin-top:2px; }
+  .event-del { background:none; border:none; color:#ccc; cursor:pointer; font-size:15px; }
+  .event-del:hover { color:var(--red); }
+
+  /* ===== SETTINGS ===== */
+  .settings-profile {
+    background:var(--white); border-radius:20px; padding:24px;
+    text-align:center; margin-bottom:20px; box-shadow:var(--shadow);
+  }
+  .settings-avatar-big {
+    width:72px; height:72px; border-radius:50%; margin:0 auto 12px;
+    background:linear-gradient(135deg,var(--purple-light),var(--pink));
+    display:flex; align-items:center; justify-content:center;
+    font-size:32px; font-weight:800; color:#fff;
+  }
+  .settings-name { font-size:20px; font-weight:800; color:var(--text); }
+  .settings-username { font-size:13px; color:var(--text-muted); margin-top:2px; }
+  .settings-badge {
+    display:inline-block; background:var(--purple-pale); color:var(--purple);
+    border-radius:50px; padding:4px 14px; font-size:12px; font-weight:700; margin-top:8px;
+  }
+  .settings-card { background:var(--white); border-radius:20px; overflow:hidden; margin-bottom:16px; box-shadow:var(--shadow); }
+  .settings-section-label {
+    padding:10px 18px 4px; font-size:11px; font-weight:800; color:var(--text-muted);
+    text-transform:uppercase; letter-spacing:1px;
+  }
+  .settings-row {
+    display:flex; align-items:center; gap:14px; padding:15px 18px;
+    cursor:pointer; transition:background .2s; border-bottom:1px solid var(--border);
+  }
+  .settings-row:last-child { border-bottom:none; }
+  .settings-row:hover { background:var(--bg); }
+  .settings-row-icon { font-size:20px; width:28px; text-align:center; }
+  .settings-row-text { flex:1; font-size:14px; font-weight:600; color:var(--text); }
+  .settings-row-arrow { color:var(--text-muted); font-size:16px; }
+  .logout-btn {
+    background:var(--red); color:#fff; border:none; border-radius:14px;
+    width:100%; padding:16px; font-family:'Nunito',sans-serif;
+    font-size:16px; font-weight:800; cursor:pointer; transition:all .2s; margin-top:4px;
+  }
+  .logout-btn:hover { background:#c04040; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4);
+    z-index:200; align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-overlay.open { display:flex; }
+  .modal {
+    background:var(--white); border-radius:24px; padding:28px;
+    width:100%; max-width:400px; box-shadow:0 20px 60px rgba(0,0,0,0.2);
+  }
+  .modal h3 { font-size:18px; font-weight:800; color:var(--text); margin-bottom:18px; }
+  .modal input, .modal textarea, .modal select {
+    width:100%; border:2px solid var(--border); border-radius:12px;
+    padding:12px 14px; font-family:'Nunito',sans-serif; font-size:14px;
+    outline:none; transition:border .2s; margin-bottom:12px; color:var(--text);
+  }
+  .modal input:focus, .modal textarea:focus { border-color:var(--purple); }
+  .modal textarea { resize:vertical; min-height:80px; }
+  .modal-btns { display:flex; gap:10px; margin-top:6px; }
+  .modal-btns button {
+    flex:1; border:none; border-radius:50px; padding:13px;
+    font-family:'Nunito',sans-serif; font-size:14px; font-weight:700; cursor:pointer; transition:all .2s;
+  }
+  .btn-cancel { background:var(--border); color:var(--text-muted); }
+  .btn-confirm { background:var(--purple); color:#fff; }
+  .btn-confirm:hover { background:var(--purple-dark); }
+  .btn-danger { background:var(--red); color:#fff; }
+  .btn-danger:hover { background:#c04040; }
+
+  /* Toast */
+  #toast {
+    position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--purple-dark); color:#fff; padding:10px 24px; border-radius:50px;
+    font-size:13px; font-weight:700; opacity:0; transition:all .3s;
+    pointer-events:none; z-index:999; white-space:nowrap;
+  }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  .pw-toggle-wrap { position:relative; }
+  .pw-toggle-wrap input { padding-right:44px; }
+  .pw-eye {
+    position:absolute; right:14px; top:50%; transform:translateY(-50%);
+    cursor:pointer; font-size:17px; color:var(--text-muted); user-select:none;
+  }
+
+  @media (max-width:480px) {
+    #screen-app, #screen-editor, .bottom-nav { max-width:100%; }
+  }
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- ===== SPLASH ===== -->
+<div id="screen-splash" class="screen active">
+  <div class="splash-logo">📝</div>
+  <div class="splash-title">(ANotes)</div>
+  <div class="splash-sub">Notes. Events. Everything, Saved with you.</div>
+  <div class="splash-btns">
+    <button class="btn-primary" onclick="showScreen('screen-login')">Login</button>
+    <button class="btn-secondary" onclick="showScreen('screen-signup')">Create Account</button>
+  </div>
+  <div class="splash-note">Your notes and events are safely saved.</div>
+</div>
+
+<!-- ===== LOGIN ===== -->
+<div id="screen-login" class="screen">
+  <div class="auth-box" style="margin:auto">
+    <div class="auth-back" onclick="showScreen('screen-splash')">‹ Back</div>
+    <div class="auth-avatar">🌸</div>
+    <div class="auth-title">Welcome Back!</div>
+    <div class="auth-sub">Login to continue</div>
+    <div class="auth-form">
+      <div class="field-label">Username</div>
+      <input type="text" id="login-user" placeholder="Enter your username" autocomplete="username" />
+      <div class="field-label">Password</div>
+      <div class="pw-toggle-wrap">
+        <input type="password" id="login-pass" placeholder="Enter your password" autocomplete="current-password" />
+        <span class="pw-eye" onclick="togglePw('login-pass',this)">👁️</span>
+      </div>
+      <div class="auth-error" id="login-error">❌ Wrong username or password</div>
+      <button class="auth-submit" onclick="doLogin()">Login →</button>
+    </div>
+    <div class="auth-switch">Don't have an account? <span onclick="showScreen('screen-signup')">Sign Up</span></div>
+
+    <!-- Existing users list -->
+    <div id="existing-users-panel" class="users-list" style="display:none">
+      <div class="users-list-label">Existing accounts on this device</div>
+      <div id="existing-users-chips"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SIGNUP ===== -->
+<div id="screen-signup" class="screen">
+  <div class="auth-box" style="margin:auto">
+    <div class="auth-back" onclick="showScreen('screen-splash')">‹ Back</div>
+    <div class="auth-avatar">✨</div>
+    <div class="auth-title">Create Account</div>
+    <div class="auth-sub">Join ANotes — it's free!</div>
+    <div class="auth-form">
+      <div class="field-label">Display Name</div>
+      <input type="text" id="signup-name" placeholder="Your name (e.g. Hikigaya)" maxlength="30" />
+      <div class="field-label">Username</div>
+      <input type="text" id="signup-user" placeholder="Choose a username" maxlength="20" autocomplete="username" />
+      <div class="field-label">Password</div>
+      <div class="pw-toggle-wrap">
+        <input type="password" id="signup-pass" placeholder="Create a password" autocomplete="new-password" />
+        <span class="pw-eye" onclick="togglePw('signup-pass',this)">👁️</span>
+      </div>
+      <div class="field-label">Confirm Password</div>
+      <div class="pw-toggle-wrap">
+        <input type="password" id="signup-pass2" placeholder="Repeat password" autocomplete="new-password" />
+        <span class="pw-eye" onclick="togglePw('signup-pass2',this)">👁️</span>
+      </div>
+      <div class="auth-error" id="signup-error">Error message</div>
+      <button class="auth-submit" onclick="doSignup()">Create Account →</button>
+    </div>
+    <div class="auth-switch">Already have an account? <span onclick="showScreen('screen-login')">Login</span></div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="screen-app" class="screen">
+  <div class="topbar">
+    <div class="topbar-avatar" id="topbar-initials">?</div>
+    <div class="topbar-info">
+      <div class="topbar-greeting" id="greeting-text">Good Morning,</div>
+      <div class="topbar-name" id="topbar-name">User ✨</div>
+    </div>
+    <div class="topbar-bell">🔔</div>
+  </div>
+  <div class="quote-strip">"Plan your day, write your thoughts, achieve your dreams." — Alya</div>
+
+  <!-- Notes Tab -->
+  <div class="tab-content" id="tab-notes">
+    <div class="section-title">My Notes</div>
+    <div class="search-bar">
+      <span>🔍</span>
+      <input type="text" placeholder="Search notes..." id="notes-search" oninput="renderNotes()" />
+    </div>
+    <div id="notes-list"></div>
+    <div id="notes-empty" class="empty-state" style="display:none">
+      <div class="emoji">📭</div>
+      <p>No notes yet.<br>Tap + to create your first note!</p>
+    </div>
+  </div>
+
+  <!-- Calendar Tab -->
+  <div class="tab-content" id="tab-calendar" style="display:none">
+    <div class="section-title">Calendar</div>
+    <div class="calendar-card">
+      <div class="cal-header">
+        <div class="cal-month" id="cal-month-label"></div>
+        <div class="cal-nav">
+          <button onclick="calNav(-1)">‹</button>
+          <button onclick="calNav(1)">›</button>
+        </div>
+      </div>
+      <div class="cal-weekdays">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div class="cal-days" id="cal-days"></div>
+    </div>
+    <div class="events-section">
+      <div class="events-header">
+        <div class="events-date" id="events-date-label">Events</div>
+        <button class="add-event-btn" onclick="openAddEvent()">+ Add Event</button>
+      </div>
+      <div id="events-list"></div>
+    </div>
+  </div>
+
+  <!-- Settings Tab -->
+  <div class="tab-content" id="tab-settings" style="display:none">
+    <div class="section-title">Settings</div>
+    <div class="settings-profile">
+      <div class="settings-avatar-big" id="settings-avatar-big">?</div>
+      <div class="settings-name" id="settings-display-name">User</div>
+      <div class="settings-username" id="settings-username">@username</div>
+      <div class="settings-badge">Logged In ✅</div>
+    </div>
+    <div class="settings-card">
+      <div class="settings-section-label">Account</div>
+      <div class="settings-row" onclick="openChangePassword()">
+        <div class="settings-row-icon">🔒</div>
+        <div class="settings-row-text">Change Password</div>
+        <div class="settings-row-arrow">›</div>
+      </div>
+    </div>
+    <div class="settings-card">
+      <div class="settings-section-label">Data & Privacy</div>
+      <div class="settings-row" onclick="exportData()">
+        <div class="settings-row-icon">📤</div>
+        <div class="settings-row-text">Export My Notes</div>
+        <div class="settings-row-arrow">›</div>
+      </div>
+      <div class="settings-row" onclick="openDeleteAccount()">
+        <div class="settings-row-icon">🗑️</div>
+        <div class="settings-row-text" style="color:var(--red)">Delete Account & Data</div>
+        <div class="settings-row-arrow">›</div>
+      </div>
+    </div>
+    <div class="settings-card">
+      <div class="settings-section-label">Other Accounts</div>
+      <div id="other-accounts-list"></div>
+      <div class="settings-row" onclick="showScreen('screen-signup')">
+        <div class="settings-row-icon">➕</div>
+        <div class="settings-row-text">Add Another Account</div>
+        <div class="settings-row-arrow">›</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="openLogoutModal()">Log out from this device</button>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-notes" onclick="switchTab('notes')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+      </svg>
+      Notes
+    </div>
+    <div class="nav-item" id="nav-calendar" onclick="switchTab('calendar')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <rect x="3" y="4" width="18" height="18" rx="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      Calendar
+    </div>
+    <div class="nav-fab" onclick="onFabClick()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+    </div>
+    <div class="nav-item" id="nav-settings" onclick="switchTab('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      Settings
+    </div>
+  </div>
+</div>
+
+<!-- ===== EDITOR ===== -->
+<div id="screen-editor" class="screen">
+  <div class="editor-topbar">
+    <span class="editor-back" onclick="closeEditor()">‹</span>
+    <input class="editor-title-input" id="editor-title" placeholder="Note title..." />
+    <span class="editor-star" id="editor-star" onclick="toggleEditorStar()">☆</span>
+  </div>
+  <div class="editor-meta" id="editor-meta">Today</div>
+  <textarea class="editor-body" id="editor-body" placeholder="Start writing your thoughts here...&#10;&#10;Notes, goals, anime lists, quotes — anything!"></textarea>
+  <div class="editor-toolbar">
+    <button class="toolbar-btn" onclick="insertText('**Bold**')">B</button>
+    <button class="toolbar-btn" onclick="insertText('\n• ')">•</button>
+    <button class="toolbar-btn" onclick="insertText('\n☑ ')">☑</button>
+    <button class="toolbar-btn" onclick="insertText('\n❝ ')">❝</button>
+    <span class="save-status" id="save-status"></span>
+    <button class="save-btn" onclick="saveNote()">Save ✓</button>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+<!-- Add Event -->
+<div class="modal-overlay" id="modal-event">
+  <div class="modal">
+    <h3>📅 Add Event</h3>
+    <input type="text" id="event-title-input" placeholder="Event title (e.g. Study Session)" />
+    <input type="time" id="event-start" />
+    <input type="time" id="event-end" />
+    <input type="text" id="event-place" placeholder="Location (optional)" />
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('modal-event')">Cancel</button>
+      <button class="btn-confirm" onclick="saveEvent()">Add Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- Logout -->
+<div class="modal-overlay" id="modal-logout">
+  <div class="modal" style="text-align:center">
+    <div style="font-size:48px;margin-bottom:12px">🌸</div>
+    <h3>Logout</h3>
+    <p style="font-size:14px;color:#8878aa;margin-bottom:20px">Are you sure you want to logout?<br>Your data is safe and saved.</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('modal-logout')">Cancel</button>
+      <button class="btn-danger" onclick="doLogout()">Yes, Logout</button>
+    </div>
+  </div>
+</div>
+
+<!-- Change Password -->
+<div class="modal-overlay" id="modal-changepw">
+  <div class="modal">
+    <h3>🔒 Change Password</h3>
+    <input type="password" id="cpw-current" placeholder="Current password" />
+    <input type="password" id="cpw-new" placeholder="New password" />
+    <input type="password" id="cpw-new2" placeholder="Confirm new password" />
+    <div class="auth-error" id="cpw-error" style="margin-bottom:8px">Error</div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('modal-changepw')">Cancel</button>
+      <button class="btn-confirm" onclick="doChangePassword()">Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Account -->
+<div class="modal-overlay" id="modal-deleteaccount">
+  <div class="modal" style="text-align:center">
+    <div style="font-size:40px;margin-bottom:8px">⚠️</div>
+    <h3>Delete Account?</h3>
+    <p style="font-size:14px;color:#8878aa;margin-bottom:16px">This will permanently delete your account, all notes, and events. This cannot be undone.</p>
+    <input type="password" id="del-confirm-pw" placeholder="Enter your password to confirm" style="width:100%;border:2px solid var(--border);border-radius:12px;padding:12px 14px;font-family:'Nunito',sans-serif;font-size:14px;outline:none;margin-bottom:12px;" />
+    <div class="auth-error" id="del-error" style="margin-bottom:8px">Wrong password</div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('modal-deleteaccount')">Cancel</button>
+      <button class="btn-danger" onclick="doDeleteAccount()">Delete Forever</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA HELPERS =====
+// All users stored as: anotes_users = { username: { name, username, passHash, notes:[], events:{} } }
+// Session: anotes_session = username of logged-in user
+
+function getUsers() {
+  try { return JSON.parse(localStorage.getItem('anotes_users') || '{}'); } catch(e) { return {}; }
+}
+function saveUsers(u) { localStorage.setItem('anotes_users', JSON.stringify(u)); }
+function getSession() { return localStorage.getItem('anotes_session') || null; }
+function setSession(u) { localStorage.setItem('anotes_session', u); }
+function clearSession() { localStorage.removeItem('anotes_session'); }
+
+// Simple hash (good enough for local storage demo)
+function simpleHash(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; }
+  return h.toString(36);
+}
+
+let currentUser = null; // { name, username, notes, events }
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let calSelected = todayStr();
+let currentNoteId = null;
+let currentTab = 'notes';
+
+// ===== SCREENS =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'screen-login') renderExistingUsers();
+}
+
+// ===== AUTH =====
+function doSignup() {
+  const name = document.getElementById('signup-name').value.trim();
+  const username = document.getElementById('signup-user').value.trim().toLowerCase();
+  const pass = document.getElementById('signup-pass').value;
+  const pass2 = document.getElementById('signup-pass2').value;
+  const errEl = document.getElementById('signup-error');
+
+  const showErr = (msg) => { errEl.textContent = '❌ ' + msg; errEl.style.display = 'block'; };
+  errEl.style.display = 'none';
+
+  if (!name) return showErr('Please enter your name.');
+  if (!username) return showErr('Please choose a username.');
+  if (username.length < 3) return showErr('Username must be at least 3 characters.');
+  if (!/^[a-z0-9_]+$/.test(username)) return showErr('Username: only letters, numbers, underscores.');
+  if (!pass) return showErr('Please enter a password.');
+  if (pass.length < 4) return showErr('Password must be at least 4 characters.');
+  if (pass !== pass2) return showErr('Passwords do not match.');
+
+  const users = getUsers();
+  if (users[username]) return showErr('Username already taken. Try another.');
+
+  users[username] = { name, username, passHash: simpleHash(pass), notes: [], events: {} };
+  saveUsers(users);
+  setSession(username);
+  loadCurrentUser();
+  showToast('Account created! Welcome, ' + name + '! 🌸');
+  enterApp();
+}
+
+function doLogin() {
+  const username = document.getElementById('login-user').value.trim().toLowerCase();
+  const pass = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-error');
+  errEl.style.display = 'none';
+
+  const users = getUsers();
+  if (!users[username] || users[username].passHash !== simpleHash(pass)) {
+    errEl.style.display = 'block'; return;
+  }
+  setSession(username);
+  loadCurrentUser();
+  showToast('Welcome back, ' + currentUser.name + '! 🌸');
+  enterApp();
+}
+
+document.getElementById('login-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('login-user').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('signup-pass2').addEventListener('keydown', e => { if(e.key==='Enter') doSignup(); });
+
+function loginAs(username) {
+  document.getElementById('login-user').value = username;
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-pass').focus();
+  showToast('Enter password for @' + username);
+}
+
+function renderExistingUsers() {
+  const users = getUsers();
+  const keys = Object.keys(users);
+  const panel = document.getElementById('existing-users-panel');
+  const chips = document.getElementById('existing-users-chips');
+  if (keys.length === 0) { panel.style.display = 'none'; return; }
+  panel.style.display = 'block';
+  chips.innerHTML = keys.map(u => `
+    <div class="user-chip" onclick="loginAs('${u}')">
+      <div style="font-size:24px">${getInitialsEmoji(users[u].name)}</div>
+      <div>
+        <div class="uc-name">${escHtml(users[u].name)}</div>
+        <div class="uc-sub">@${escHtml(u)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function loadCurrentUser() {
+  const username = getSession();
+  if (!username) { currentUser = null; return; }
+  const users = getUsers();
+  currentUser = users[username] || null;
+}
+
+function saveCurrentUser() {
+  if (!currentUser) return;
+  const users = getUsers();
+  users[currentUser.username] = currentUser;
+  saveUsers(users);
+}
+
+function enterApp() {
+  calSelected = todayStr();
+  calYear = new Date().getFullYear();
+  calMonth = new Date().getMonth();
+  updateTopbar();
+  renderNotes();
+  renderCalendar();
+  renderOtherAccounts();
+  showScreen('screen-app');
+  switchTab('notes');
+}
+
+function updateTopbar() {
+  if (!currentUser) return;
+  const h = new Date().getHours();
+  const g = h < 12 ? 'Good Morning,' : h < 17 ? 'Good Afternoon,' : 'Good Evening,';
+  document.getElementById('greeting-text').textContent = g;
+  document.getElementById('topbar-name').textContent = currentUser.name + ' ✨';
+  document.getElementById('topbar-initials').textContent = getInitials(currentUser.name);
+  document.getElementById('settings-display-name').textContent = currentUser.name;
+  document.getElementById('settings-username').textContent = '@' + currentUser.username;
+  document.getElementById('settings-avatar-big').textContent = getInitials(currentUser.name);
+}
+
+function getInitials(name) {
+  return name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+}
+function getInitialsEmoji(name) {
+  const emojis = ['🌸','🌟','🎀','🦋','🌙','⭐','🌺','🍀','🎵','🦄'];
+  let h = 0; for(let c of name) h += c.charCodeAt(0);
+  return emojis[h % emojis.length];
+}
+
+// ===== TABS =====
+function switchTab(tab) {
+  currentTab = tab;
+  ['notes','calendar','settings'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t === tab ? 'block' : 'none';
+    const n = document.getElementById('nav-'+t);
+    if (n) n.classList.toggle('active', t === tab);
+  });
+  if (tab === 'calendar') renderCalendar();
+  if (tab === 'settings') renderOtherAccounts();
+}
+
+function onFabClick() {
+  if (currentTab === 'calendar') openAddEvent();
+  else openNewNote();
+}
+
+// ===== NOTES =====
+function renderNotes() {
+  if (!currentUser) return;
+  const query = (document.getElementById('notes-search').value || '').toLowerCase();
+  let notes = (currentUser.notes || []).filter(n =>
+    n.title.toLowerCase().includes(query) || n.body.toLowerCase().includes(query)
+  );
+  notes.sort((a,b) => (b.starred?1:0)-(a.starred?1:0) || b.updated - a.updated);
+
+  const list = document.getElementById('notes-list');
+  const empty = document.getElementById('notes-empty');
+  if (notes.length === 0) {
+    list.innerHTML = ''; empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    list.innerHTML = notes.map(n => `
+      <div class="note-card ${n.starred?'starred':''}" onclick="openNote('${n.id}')">
+        <div class="note-card-header">
+          <div class="note-card-title">${escHtml(n.title || 'Untitled')}</div>
+          <span onclick="event.stopPropagation();toggleStar('${n.id}')">${n.starred?'⭐':'☆'}</span>
+        </div>
+        <div class="note-card-date">${fmtDate(n.updated)}</div>
+        <div class="note-card-preview">${escHtml(n.body)}</div>
+        <button class="note-card-del" onclick="event.stopPropagation();deleteNote('${n.id}')">✕</button>
+      </div>
+    `).join('');
+  }
+}
+
+function openNewNote() {
+  currentNoteId = 'n-' + Date.now();
+  document.getElementById('editor-title').value = '';
+  document.getElementById('editor-body').value = '';
+  document.getElementById('editor-star').textContent = '☆';
+  document.getElementById('editor-meta').textContent = 'Today, ' + new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('save-status').textContent = '';
+  showScreen('screen-editor');
+}
+
+function openNote(id) {
+  const note = (currentUser.notes||[]).find(n => n.id === id);
+  if (!note) return;
+  currentNoteId = id;
+  document.getElementById('editor-title').value = note.title;
+  document.getElementById('editor-body').value = note.body;
+  document.getElementById('editor-star').textContent = note.starred ? '⭐' : '☆';
+  document.getElementById('editor-meta').textContent = fmtDate(note.updated);
+  document.getElementById('save-status').textContent = '';
+  showScreen('screen-editor');
+}
+
+function saveNote() {
+  if (!currentUser) return;
+  const title = document.getElementById('editor-title').value.trim() || 'Untitled';
+  const body = document.getElementById('editor-body').value;
+  const starred = document.getElementById('editor-star').textContent === '⭐';
+  const now = Date.now();
+  if (!currentUser.notes) currentUser.notes = [];
+  const existing = currentUser.notes.find(n => n.id === currentNoteId);
+  if (existing) {
+    existing.title = title; existing.body = body; existing.starred = starred; existing.updated = now;
+  } else {
+    currentUser.notes.push({ id: currentNoteId, title, body, starred, created: now, updated: now });
+  }
+  saveCurrentUser();
+  document.getElementById('save-status').textContent = '✓ Saved';
+  renderNotes();
+  setTimeout(()=>{ document.getElementById('save-status').textContent=''; }, 2000);
+}
+
+function closeEditor() {
+  saveNote();
+  showScreen('screen-app');
+}
+
+function toggleEditorStar() {
+  const el = document.getElementById('editor-star');
+  el.textContent = el.textContent === '⭐' ? '☆' : '⭐';
+}
+
+function toggleStar(id) {
+  const note = (currentUser.notes||[]).find(n => n.id === id);
+  if (note) { note.starred = !note.starred; saveCurrentUser(); renderNotes(); }
+}
+
+function deleteNote(id) {
+  currentUser.notes = (currentUser.notes||[]).filter(n => n.id !== id);
+  saveCurrentUser(); renderNotes(); showToast('Note deleted');
+}
+
+function insertText(t) {
+  const ta = document.getElementById('editor-body');
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  ta.value = ta.value.slice(0,s) + t + ta.value.slice(e);
+  ta.selectionStart = ta.selectionEnd = s + t.length;
+  ta.focus();
+}
+
+// ===== CALENDAR =====
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function renderCalendar() {
+  if (!currentUser) return;
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-month-label').textContent = months[calMonth] + ' ' + calYear;
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const prevDays = new Date(calYear, calMonth, 0).getDate();
+  const todayKey = todayStr();
+  const sel = calSelected || todayKey;
+  const events = currentUser.events || {};
+
+  let cells = '';
+  for (let i = firstDay-1; i >= 0; i--) cells += `<div class="cal-day other-month">${prevDays-i}</div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const isToday = key === todayKey, isSel = key === sel;
+    const hasEv = events[key] && events[key].length > 0;
+    let cls = 'cal-day';
+    if (isToday && isSel) cls += ' today selected';
+    else if (isToday) cls += ' today';
+    else if (isSel) cls += ' selected';
+    if (hasEv) cls += ' has-event';
+    cells += `<div class="${cls}" onclick="calSelectDay('${key}')">${d}</div>`;
+  }
+  document.getElementById('cal-days').innerHTML = cells;
+  renderEvents(sel);
+}
+
+function calSelectDay(key) { calSelected = key; renderCalendar(); }
+function calNav(dir) {
+  calMonth += dir;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendar();
+}
+
+function renderEvents(dateKey) {
+  const parts = dateKey.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('events-date-label').textContent = months[parseInt(parts[1])-1] + ' ' + parseInt(parts[2]) + ', ' + parts[0];
+  const evs = (currentUser.events || {})[dateKey] || [];
+  const colors = ['','red','green',''];
+  document.getElementById('events-list').innerHTML = evs.length === 0
+    ? `<div class="empty-state"><div class="emoji">📅</div><p>No events.<br>Tap + Add Event!</p></div>`
+    : evs.map((ev,i) => `
+      <div class="event-item">
+        <div class="event-dot ${colors[i%4]}"></div>
+        <div class="event-info">
+          <div class="event-title">${escHtml(ev.title)}</div>
+          <div class="event-time">${ev.start}${ev.end?' – '+ev.end:''}</div>
+          ${ev.place ? `<div class="event-place">📍 ${escHtml(ev.place)}</div>` : ''}
+        </div>
+        <button class="event-del" onclick="deleteEvent('${dateKey}','${ev.id}')">✕</button>
+      </div>`).join('');
+}
+
+function openAddEvent() {
+  ['event-title-input','event-start','event-end','event-place'].forEach(id => document.getElementById(id).value = '');
+  openModal('modal-event');
+}
+
+function saveEvent() {
+  const title = document.getElementById('event-title-input').value.trim();
+  if (!title) { showToast('Please enter a title!'); return; }
+  const key = calSelected || todayStr();
+  if (!currentUser.events) currentUser.events = {};
+  if (!currentUser.events[key]) currentUser.events[key] = [];
+  currentUser.events[key].push({
+    id: 'ev-'+Date.now(), title,
+    start: document.getElementById('event-start').value || '—',
+    end: document.getElementById('event-end').value || '',
+    place: document.getElementById('event-place').value.trim(),
+  });
+  saveCurrentUser(); closeModal('modal-event'); renderCalendar(); showToast('Event added!');
+}
+
+function deleteEvent(dateKey, evId) {
+  if (!currentUser.events || !currentUser.events[dateKey]) return;
+  currentUser.events[dateKey] = currentUser.events[dateKey].filter(e => e.id !== evId);
+  if (currentUser.events[dateKey].length === 0) delete currentUser.events[dateKey];
+  saveCurrentUser(); renderCalendar(); showToast('Event removed');
+}
+
+// ===== SETTINGS =====
+function renderOtherAccounts() {
+  const users = getUsers();
+  const others = Object.keys(users).filter(u => u !== (currentUser||{}).username);
+  const el = document.getElementById('other-accounts-list');
+  if (others.length === 0) { el.innerHTML = ''; return; }
+  el.innerHTML = others.map(u => `
+    <div class="settings-row" onclick="switchAccount('${u}')">
+      <div class="settings-row-icon">${getInitialsEmoji(users[u].name)}</div>
+      <div class="settings-row-text">${escHtml(users[u].name)} <span style="color:var(--text-muted);font-size:12px">@${escHtml(u)}</span></div>
+      <div class="settings-row-arrow">›</div>
+    </div>
+  `).join('');
+}
+
+function switchAccount(username) {
+  document.getElementById('login-user').value = username;
+  document.getElementById('login-pass').value = '';
+  showScreen('screen-login');
+  showToast('Enter password for @' + username);
+}
+
+function openChangePassword() { openModal('modal-changepw'); }
+function doChangePassword() {
+  const cur = document.getElementById('cpw-current').value;
+  const nw = document.getElementById('cpw-new').value;
+  const nw2 = document.getElementById('cpw-new2').value;
+  const errEl = document.getElementById('cpw-error');
+  errEl.style.display = 'none';
+  if (simpleHash(cur) !== currentUser.passHash) { errEl.textContent = '❌ Current password is wrong'; errEl.style.display = 'block'; return; }
+  if (nw.length < 4) { errEl.textContent = '❌ New password must be at least 4 characters'; errEl.style.display = 'block'; return; }
+  if (nw !== nw2) { errEl.textContent = '❌ Passwords do not match'; errEl.style.display = 'block'; return; }
+  currentUser.passHash = simpleHash(nw);
+  saveCurrentUser(); closeModal('modal-changepw'); showToast('Password updated!');
+}
+
+function openLogoutModal() { openModal('modal-logout'); }
+function doLogout() {
+  clearSession(); currentUser = null;
+  closeModal('modal-logout'); showScreen('screen-splash');
+}
+
+function openDeleteAccount() {
+  document.getElementById('del-confirm-pw').value = '';
+  document.getElementById('del-error').style.display = 'none';
+  openModal('modal-deleteaccount');
+}
+function doDeleteAccount() {
+  const pw = document.getElementById('del-confirm-pw').value;
+  const errEl = document.getElementById('del-error');
+  if (simpleHash(pw) !== currentUser.passHash) { errEl.style.display='block'; return; }
+  const users = getUsers();
+  delete users[currentUser.username];
+  saveUsers(users); clearSession(); currentUser = null;
+  closeModal('modal-deleteaccount');
+  showScreen('screen-splash');
+  showToast('Account deleted');
+}
+
+function exportData() {
+  const data = { name: currentUser.name, username: currentUser.username, notes: currentUser.notes, events: currentUser.events };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'anotes-'+currentUser.username+'.json'; a.click();
+  URL.revokeObjectURL(url); showToast('Exported!');
+}
+
+// ===== MODALS =====
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); });
+});
+
+// ===== UTILS =====
+function togglePw(id, eye) {
+  const inp = document.getElementById(id);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  eye.textContent = inp.type === 'password' ? '👁️' : '🙈';
+}
+function showToast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function fmtDate(ts) {
+  const d = new Date(ts), now = new Date();
+  if (d.toDateString() === now.toDateString()) return 'Today, ' + d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const yesterday = new Date(now); yesterday.setDate(now.getDate()-1);
+  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday, ' + d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  return d.toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
+}
+
+// ===== INIT =====
+loadCurrentUser();
+if (currentUser) {
+  calSelected = todayStr();
+  calYear = new Date().getFullYear();
+  calMonth = new Date().getMonth();
+  enterApp();
+} else {
+  showScreen('screen-splash');
+}
+</script>
+</body>
+</html>
